@@ -1,0 +1,490 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevToolbox - 开发者在线工具集</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--border:#2a2d3a;
+  --text:#e1e4ed;--text2:#8b8fa3;--accent:#6366f1;
+  --accent2:#818cf8;--green:#34d399;--red:#f87171;
+  --yellow:#fbbf24;--radius:12px;--transition:.2s;
+}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+header h1{font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header nav{display:flex;gap:8px}
+header nav a{color:var(--text2);text-decoration:none;font-size:14px;padding:8px 16px;border-radius:8px;transition:var(--transition)}
+header nav a:hover,header nav a.active{color:var(--text);background:var(--border)}
+.banner{background:linear-gradient(135deg,#1e1b4b,#1e293b);padding:40px 24px;text-align:center;border-bottom:1px solid var(--border)}
+.banner h2{font-size:32px;font-weight:800;margin-bottom:8px}
+.banner p{color:var(--text2);font-size:16px;max-width:500px;margin:0 auto 20px}
+.banner .btn{display:inline-block;padding:12px 28px;background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;transition:var(--transition)}
+.banner .btn:hover{background:var(--accent2);transform:translateY(-1px)}
+main{max-width:1200px;margin:0 auto;padding:32px 24px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;cursor:pointer;transition:var(--transition)}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,.15)}
+.tool-card .icon{font-size:32px;margin-bottom:12px}
+.tool-card h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.tool-card p{font-size:13px;color:var(--text2);line-height:1.5}
+.tool-page{display:none}
+.tool-page.active{display:block}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--accent2);text-decoration:none;font-size:14px;margin-bottom:20px;cursor:pointer}
+.back-btn:hover{text-decoration:underline}
+.tool-header{margin-bottom:24px}
+.tool-header h2{font-size:24px;font-weight:700;margin-bottom:4px}
+.tool-header p{font-size:14px;color:var(--text2)}
+.workspace{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.workspace textarea{width:100%;min-height:200px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;resize:vertical}
+.workspace textarea:focus{outline:none;border-color:var(--accent)}
+.workspace .output{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;min-height:100px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:13px;max-height:400px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.workspace .actions{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.btn-sm{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:var(--transition)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{background:var(--border);color:var(--text)}
+.btn-secondary:hover{background:#3a3d4a}
+.btn-danger{background:var(--red);color:#fff}
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:48px;text-align:center;cursor:pointer;transition:var(--transition);margin:12px 0}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:rgba(99,102,241,.05)}
+.drop-zone .dz-icon{font-size:40px;margin-bottom:8px}
+.drop-zone p{color:var(--text2);font-size:14px}
+.preview-img{max-width:100%;max-height:300px;border-radius:8px;margin:12px 0}
+.file-info{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;font-size:13px;color:var(--text2)}
+.file-info span{background:var(--bg);padding:4px 12px;border-radius:6px}
+.premium-badge{display:inline-block;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.donate-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center;margin-top:32px}
+.donate-section h3{font-size:20px;margin-bottom:8px}
+.donate-section p{color:var(--text2);font-size:14px;margin-bottom:16px}
+.donate-section .qr-placeholder{width:200px;height:200px;background:var(--bg);border:2px dashed var(--border);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--text2);margin:12px;cursor:pointer;transition:var(--transition)}
+.donate-section .qr-placeholder:hover{border-color:var(--accent);color:var(--accent2)}
+footer{text-align:center;padding:24px;color:var(--text2);font-size:13px;border-top:1px solid var(--border);margin-top:48px}
+.tab-bar{display:flex;gap:4px;margin-bottom:16px;background:var(--bg);border-radius:8px;padding:4px}
+.tab-bar button{padding:8px 16px;border:none;background:transparent;color:var(--text2);font-size:13px;cursor:pointer;border-radius:6px;transition:var(--transition)}
+.tab-bar button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.hidden{display:none!important}
+@media(max-width:640px){.tool-grid{grid-template-columns:1fr}.banner h2{font-size:24px}main{padding:16px}.workspace{padding:12px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛠 DevToolbox</h1>
+  <nav>
+    <a href="#" class="active" onclick="showHome()">工具集</a>
+    <a href="#" onclick="scrollToDonate()">❤️ 支持</a>
+  </nav>
+</header>
+
+<!-- Home Page -->
+<div id="home">
+  <div class="banner">
+    <h2>开发者在线工具箱</h2>
+    <p>图片处理 · 文本格式化 · 正则测试 · Markdown 预览 — 全部免费，无需上传服务器</p>
+    <a href="#" class="btn" onclick="scrollToDonate()">☕ 请开发者喝杯咖啡</a>
+  </div>
+  <main>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="showTool('image-compress')">
+        <div class="icon">🗜️</div>
+        <h3>图片压缩</h3>
+        <p>本地压缩图片，可调质量，支持批量处理</p>
+      </div>
+      <div class="tool-card" onclick="showTool('image-convert')">
+        <div class="icon">🔄</div>
+        <h3>图片格式转换</h3>
+        <p>PNG / JPEG / WebP 互转，纯本地处理</p>
+      </div>
+      <div class="tool-card" onclick="showTool('json-formatter')">
+        <div class="icon">📋</div>
+        <h3>JSON 格式化</h3>
+        <p>格式化、压缩、验证 JSON 数据</p>
+      </div>
+      <div class="tool-card" onclick="showTool('regex-tester')">
+        <div class="icon">🔍</div>
+        <h3>正则表达式测试</h3>
+        <p>实时匹配高亮，支持多修饰符</p>
+      </div>
+      <div class="tool-card" onclick="showTool('markdown')">
+        <div class="icon">📝</div>
+        <h3>Markdown 编辑器</h3>
+        <p>实时预览，支持导出 HTML</p>
+      </div>
+      <div class="tool-card" onclick="showTool('image-watermark')">
+        <div class="icon">©️</div>
+        <h3>图片加水印 <span class="premium-badge">HOT</span></h3>
+        <p>文字/图片水印，可调透明度和位置</p>
+      </div>
+    </div>
+
+    <div class="donate-section" id="donate">
+      <h3>☕ 觉得好用？请我喝杯咖啡</h3>
+      <p>所有工具永久免费，您的支持是我持续更新的动力</p>
+      <!-- 
+        ========================================
+        替换下面的 src 为你的收款二维码图片路径
+        Replace src below with your QR code image
+        ========================================
+      -->
+      <img src="qrcode.png" alt="赞赏二维码" style="width:200px;height:200px;border-radius:12px;margin:12px;background:#fff;padding:8px" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+      <div class="qr-placeholder" style="display:none">
+        <span>📷 扫码赞赏<br>感谢支持!</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Tool Pages -->
+<div id="tool-image-compress" class="tool-page">
+  <main>
+    <a class="back-btn" onclick="showHome()">← 返回工具列表</a>
+    <div class="tool-header"><h2>🗜️ 图片压缩</h2><p>所有处理在浏览器本地完成，不会上传到任何服务器</p></div>
+    <div class="workspace">
+      <div class="drop-zone" id="compress-drop" onclick="document.getElementById('compress-input').click()">
+        <div class="dz-icon">📁</div><p>点击或拖拽图片到此处</p>
+      </div>
+      <input type="file" id="compress-input" accept="image/*" multiple class="hidden" onchange="handleCompressFiles(this.files)">
+      <div style="margin:12px 0"><label style="font-size:13px;color:var(--text2)">压缩质量: <span id="quality-val">80</span>%</label>
+      <input type="range" id="quality" min="10" max="100" value="80" style="width:100%;margin-top:4px;accent-color:var(--accent)" oninput="document.getElementById('quality-val').textContent=this.value">
+      </div>
+      <div id="compress-results"></div>
+    </div>
+  </main>
+</div>
+
+<div id="tool-image-convert" class="tool-page">
+  <main>
+    <a class="back-btn" onclick="showHome()">← 返回工具列表</a>
+    <div class="tool-header"><h2>🔄 图片格式转换</h2><p>支持 PNG ↔ JPEG ↔ WebP 互转</p></div>
+    <div class="workspace">
+      <div class="drop-zone" id="convert-drop" onclick="document.getElementById('convert-input').click()">
+        <div class="dz-icon">📁</div><p>点击或拖拽图片到此处</p>
+      </div>
+      <input type="file" id="convert-input" accept="image/*" class="hidden" onchange="handleConvertFile(this.files)">
+      <div style="margin:12px 0">
+        <label style="font-size:13px;color:var(--text2);margin-right:8px">目标格式:</label>
+        <select id="convert-format" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 12px">
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+        </select>
+      </div>
+      <div id="convert-result"></div>
+    </div>
+  </main>
+</div>
+
+<div id="tool-json-formatter" class="tool-page">
+  <main>
+    <a class="back-btn" onclick="showHome()">← 返回工具列表</a>
+    <div class="tool-header"><h2>📋 JSON 格式化</h2><p>格式化、压缩、验证 JSON</p></div>
+    <div class="workspace">
+      <textarea id="json-input" placeholder='粘贴 JSON 数据，例如: {"name":"Codex","version":1}'></textarea>
+      <div class="actions">
+        <button class="btn-sm btn-primary" onclick="formatJSON()">格式化</button>
+        <button class="btn-sm btn-secondary" onclick="minifyJSON()">压缩</button>
+        <button class="btn-sm btn-secondary" onclick="validateJSON()">验证</button>
+        <button class="btn-sm btn-secondary" onclick="copyJSON()">复制结果</button>
+      </div>
+      <div class="output" id="json-output" style="color:var(--text2)">等待输入...</div>
+    </div>
+  </main>
+</div>
+
+<div id="tool-regex-tester" class="tool-page">
+  <main>
+    <a class="back-btn" onclick="showHome()">← 返回工具列表</a>
+    <div class="tool-header"><h2>🔍 正则表达式测试</h2><p>实时匹配高亮，测试你的正则表达式</p></div>
+    <div class="workspace">
+      <input type="text" id="regex-pattern" placeholder="正则表达式，如: \d{3}-\d{4}" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:monospace;font-size:14px;margin-bottom:8px">
+      <div style="display:flex;gap:12px;margin-bottom:8px;font-size:13px;color:var(--text2)">
+        <label><input type="checkbox" id="regex-g" checked onchange="runRegex()"> g (global)</label>
+        <label><input type="checkbox" id="regex-i" onchange="runRegex()"> i (case-insensitive)</label>
+        <label><input type="checkbox" id="regex-m" onchange="runRegex()"> m (multiline)</label>
+      </div>
+      <textarea id="regex-text" placeholder="测试文本..." oninput="runRegex()"></textarea>
+      <div class="output" id="regex-output" style="color:var(--text2)">等待输入...</div>
+    </div>
+  </main>
+</div>
+
+<div id="tool-markdown" class="tool-page">
+  <main>
+    <a class="back-btn" onclick="showHome()">← 返回工具列表</a>
+    <div class="tool-header"><h2>📝 Markdown 编辑器</h2><p>实时预览，支持导出 HTML</p></div>
+    <div class="workspace" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><p style="font-size:12px;color:var(--text2);margin-bottom:4px">编辑</p>
+      <textarea id="md-input" placeholder="# Hello Markdown" oninput="renderMD()" style="min-height:400px"></textarea></div>
+      <div><p style="font-size:12px;color:var(--text2);margin-bottom:4px">预览</p>
+      <div id="md-preview" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;min-height:400px;overflow:auto;font-size:14px;line-height:1.6"></div></div>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn-sm btn-primary" onclick="exportMD()">导出 HTML</button>
+    </div>
+  </main>
+</div>
+
+<div id="tool-image-watermark" class="tool-page">
+  <main>
+    <a class="back-btn" onclick="showHome()">← 返回工具列表</a>
+    <div class="tool-header"><h2>©️ 图片加水印</h2><p>添加文字或图片水印，保护你的作品</p></div>
+    <div class="workspace">
+      <div class="drop-zone" id="wm-drop" onclick="document.getElementById('wm-input').click()">
+        <div class="dz-icon">📁</div><p>点击或拖拽图片到此处</p>
+      </div>
+      <input type="file" id="wm-input" accept="image/*" class="hidden" onchange="handleWatermarkFile(this.files)">
+      <div style="margin:8px 0">
+        <input type="text" id="wm-text" placeholder="水印文字" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:14px;margin-bottom:8px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="color" id="wm-color" value="#ffffff" style="width:36px;height:36px;border:none;cursor:pointer">
+          <input type="range" id="wm-opacity" min="10" max="100" value="50" style="accent-color:var(--accent)" oninput="document.getElementById('op-val').textContent=this.value+'%'">
+          <span id="op-val" style="font-size:12px;color:var(--text2)">50%</span>
+          <select id="wm-position" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px">
+            <option value="center">居中</option>
+            <option value="tl">左上</option><option value="tr">右上</option>
+            <option value="bl">左下</option><option value="br">右下</option>
+            <option value="tile">平铺</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-sm btn-primary" onclick="applyWatermark()">应用水印</button>
+      <div id="wm-result"></div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <p>DevToolbox &copy; 2026 · 所有工具纯本地运行 · <a href="#" onclick="scrollToDonate()" style="color:var(--accent2)">支持我们</a></p>
+</footer>
+
+<script>
+// Markdown parser
+function md2html(md){
+  let h=md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/^### (.+)/gm,'<h3>$1</h3>');
+  h=h.replace(/^## (.+)/gm,'<h2>$1</h2>');
+  h=h.replace(/^# (.+)/gm,'<h1>$1</h1>');
+  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  h=h.replace(/`(.+?)`/g,'<code style="background:var(--border);padding:2px 6px;border-radius:4px">$1</code>');
+  h=h.replace(/```(\w*)\n([\s\S]*?)```/g,'<pre style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;overflow:auto"><code>$2</code></pre>');
+  h=h.replace(/^\- (.+)/gm,'<li>$1</li>');
+  h=h.replace(/(<li>.*<\/li>\n?)+/g,'<ul>$&</ul>');
+  h=h.replace(/^> (.+)/gm,'<blockquote style="border-left:3px solid var(--accent);padding-left:12px;color:var(--text2);margin:8px 0">$1</blockquote>');
+  h=h.replace(/\[(.+?)\]\((.+?)\)/g,'<a href="$2" style="color:var(--accent2)">$1</a>');
+  h=h.replace(/\n\n/g,'</p><p>');
+  h='<p>'+h+'</p>';
+  return h;
+}
+
+function showHome(){
+  document.getElementById('home').style.display='block';
+  document.querySelectorAll('.tool-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('header nav a').forEach(a=>a.classList.remove('active'));
+  document.querySelector('header nav a:first-child').classList.add('active');
+}
+
+function showTool(id){
+  document.getElementById('home').style.display='none';
+  document.querySelectorAll('.tool-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tool-'+id).classList.add('active');
+  document.querySelectorAll('header nav a').forEach(a=>a.classList.remove('active'));
+  document.querySelector('header nav a:first-child').classList.add('active');
+}
+
+function scrollToDonate(){
+  showHome();
+  setTimeout(()=>document.getElementById('donate').scrollIntoView({behavior:'smooth'}),100);
+}
+
+// Image Compress
+function handleCompressFiles(files){
+  const r=document.getElementById('compress-results');
+  r.innerHTML='';
+  Array.from(files).forEach(f=>{
+    const q=document.getElementById('quality').value/100;
+    const reader=new FileReader();
+    reader.onload=function(e){
+      const img=new Image();
+      img.onload=function(){
+        const c=document.createElement('canvas');
+        c.width=img.width;c.height=img.height;
+        const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        c.toBlob(blob=>{
+          const url=URL.createObjectURL(blob);
+          const card=document.createElement('div');
+          card.style.cssText='border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;display:flex;align-items:center;gap:12px';
+          card.innerHTML=`<img src="${url}" style="width:60px;height:60px;object-fit:cover;border-radius:6px">
+            <div style="flex:1"><p style="font-size:13px;font-weight:500">${f.name}</p>
+            <p style="font-size:12px;color:var(--text2)">${(f.size/1024).toFixed(1)}KB &rarr; ${(blob.size/1024).toFixed(1)}KB (${((1-blob.size/f.size)*100).toFixed(0)}%)</p></div>
+            <a href="${url}" download="compressed_${f.name}" class="btn-sm btn-primary">下载</a>`;
+          r.appendChild(card);
+        },f.type,q);
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+// Image Convert
+function handleConvertFile(files){
+  if(!files.length)return;
+  const f=files[0];
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const c=document.createElement('canvas');
+      c.width=img.width;c.height=img.height;
+      c.getContext('2d').drawImage(img,0,0);
+      const fmt=document.getElementById('convert-format').value;
+      c.toBlob(blob=>{
+        const url=URL.createObjectURL(blob);
+        const ext=fmt.split('/')[1];
+        document.getElementById('convert-result').innerHTML=`
+          <img src="${url}" class="preview-img" onload="URL.revokeObjectURL(this.src)">
+          <div class="file-info"><span>${img.width}&times;${img.height}</span><span>${(blob.size/1024).toFixed(1)}KB</span></div>
+          <a href="${url}" download="converted.${ext}" class="btn-sm btn-primary">下载 ${ext.toUpperCase()}</a>`;
+      },fmt,0.9);
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(f);
+}
+
+// JSON
+function formatJSON(){
+  const i=document.getElementById('json-input').value;
+  const o=document.getElementById('json-output');
+  try{o.textContent=JSON.stringify(JSON.parse(i),null,2);o.style.color='var(--green)'}
+  catch(e){o.textContent='Error: '+e.message;o.style.color='var(--red)'}
+}
+function minifyJSON(){
+  const i=document.getElementById('json-input').value;
+  const o=document.getElementById('json-output');
+  try{o.textContent=JSON.stringify(JSON.parse(i));o.style.color='var(--green)'}
+  catch(e){o.textContent='Error: '+e.message;o.style.color='var(--red)'}
+}
+function validateJSON(){
+  const o=document.getElementById('json-output');
+  try{JSON.parse(document.getElementById('json-input').value);o.textContent='Valid JSON';o.style.color='var(--green)'}
+  catch(e){o.textContent='Invalid: '+e.message;o.style.color='var(--red)'}
+}
+function copyJSON(){
+  const t=document.getElementById('json-output').textContent;
+  if(t&&!t.startsWith('Error')&&t!=='等待输入...'){
+    navigator.clipboard.writeText(t).then(()=>{
+      const o=document.getElementById('json-output');
+      o.textContent='Copied!';o.style.color='var(--accent2)';
+    });
+  }
+}
+
+// Regex
+function runRegex(){
+  const p=document.getElementById('regex-pattern').value;
+  const t=document.getElementById('regex-text').value;
+  const o=document.getElementById('regex-output');
+  if(!p){o.innerHTML='<span style="color:var(--text2)">输入正则表达式...</span>';return}
+  try{
+    let flags='';
+    if(document.getElementById('regex-g').checked)flags+='g';
+    if(document.getElementById('regex-i').checked)flags+='i';
+    if(document.getElementById('regex-m').checked)flags+='m';
+    const re=new RegExp(p,flags);
+    let html=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const matches=[];
+    let m;
+    while((m=re.exec(t))!==null){
+      matches.push({idx:m.index,len:m[0].length,text:m[0]});
+      if(!flags.includes('g'))break;
+    }
+    let offset=0;
+    matches.forEach(m=>{
+      const s=m.idx+offset;
+      const before=html.substring(0,s);
+      const match=html.substring(s,s+m.len);
+      const after=html.substring(s+m.len);
+      html=before+'<mark style="background:var(--accent);color:#fff;padding:1px 3px;border-radius:3px">'+match+'</mark>'+after;
+      offset+=('<mark style="background:var(--accent);color:#fff;padding:1px 3px;border-radius:3px"></mark>').length;
+    });
+    o.innerHTML=html||'<span style="color:var(--text2)">无匹配</span>';
+  }catch(e){o.innerHTML='<span style="color:var(--red)">Error: '+e.message+'</span>'}
+}
+
+// Markdown
+function renderMD(){
+  document.getElementById('md-preview').innerHTML=md2html(document.getElementById('md-input').value);
+}
+function exportMD(){
+  const html=md2html(document.getElementById('md-input').value);
+  const blob=new Blob(['<!DOCTYPE html><meta charset="UTF-8"><style>body{font-family:system-ui;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#333}pre{background:#f5f5f5;padding:16px;border-radius:8px;overflow:auto}code{background:#f5f5f5;padding:2px 6px;border-radius:4px}blockquote{border-left:3px solid #6366f1;padding-left:16px;color:#666}</style>'+html],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='markdown.html';a.click();
+}
+
+// Watermark
+let wmImage=null;
+function handleWatermarkFile(files){
+  if(!files.length)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){wmImage=img;document.getElementById('wm-result').innerHTML='<p style="color:var(--green);margin-top:8px">Image loaded ('+img.width+'&times;'+img.height+')</p>'}
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(files[0]);
+}
+function applyWatermark(){
+  if(!wmImage)return alert('请先选择一张图片');
+  const text=document.getElementById('wm-text').value||'Watermark';
+  const color=document.getElementById('wm-color').value;
+  const opacity=document.getElementById('wm-opacity').value/100;
+  const pos=document.getElementById('wm-position').value;
+  const c=document.createElement('canvas');
+  c.width=wmImage.width;c.height=wmImage.height;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(wmImage,0,0);
+  ctx.globalAlpha=opacity;
+  ctx.fillStyle=color;
+  ctx.font=`bold ${Math.max(24,wmImage.width/20)}px system-ui`;
+  const m=ctx.measureText(text);
+  if(pos==='center')ctx.fillText(text,(wmImage.width-m.width)/2,wmImage.height/2);
+  else if(pos==='tl')ctx.fillText(text,20,40);
+  else if(pos==='tr')ctx.fillText(text,wmImage.width-m.width-20,40);
+  else if(pos==='bl')ctx.fillText(text,20,wmImage.height-20);
+  else if(pos==='br')ctx.fillText(text,wmImage.width-m.width-20,wmImage.height-20);
+  else if(pos==='tile'){
+    for(let y=0;y<wmImage.height;y+=80)
+      for(let x=0;x<wmImage.width;x+=m.width+60)
+        ctx.fillText(text,x,y+40);
+  }
+  c.toBlob(blob=>{
+    const url=URL.createObjectURL(blob);
+    document.getElementById('wm-result').innerHTML=`<img src="${url}" class="preview-img"><br><a href="${url}" download="watermarked.png" class="btn-sm btn-primary">下载水印图片</a>`;
+  });
+}
+
+// Drag & Drop
+['compress-drop','convert-drop','wm-drop'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('dragover')});
+  el.addEventListener('dragleave',()=>el.classList.remove('dragover'));
+  el.addEventListener('drop',e=>{
+    e.preventDefault();el.classList.remove('dragover');
+    if(id==='compress-drop')handleCompressFiles(e.dataTransfer.files);
+    else if(id==='convert-drop')handleConvertFile(e.dataTransfer.files);
+    else if(id==='wm-drop')handleWatermarkFile(e.dataTransfer.files);
+  });
+});
+
+// Initial demo
+document.getElementById('md-input').value='# Hello DevToolbox\n\nThis is a **Markdown** editor.\n\n- Live preview\n- Export to HTML\n- 100% client-side\n\n> Start typing!';
+renderMD();
+</script>
+</body>
+</html>
